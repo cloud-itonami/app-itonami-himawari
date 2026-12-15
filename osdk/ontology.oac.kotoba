@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-himawari
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.himawarisolarmanufacturing.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-himawari")
+  (:iri-base "https://itonami.cloud/ns/himawari-solar-manufacturing#")
+
+  (class :himawari-solar-manufacturing/PolysiliconFeedstock
+    (:extends [:kotoba/Resource])
+    (:implements [:himawari-solar-manufacturing/DomainGovernedArtifact])
+    (:primary-key :himawari-solar-manufacturing/entityId)
+    (:required [:himawari-solar-manufacturing/entityId :himawari-solar-manufacturing/grade :himawari-solar-manufacturing/massKg :himawari-solar-manufacturing/qaStatus :himawari-solar-manufacturing/procurementDate :himawari-solar-manufacturing/refined])
+    (:invariant "A PolysiliconFeedstock must have qaStatus equal to 'passed' before any IngotWaferBatch may reference it as sourceFeedstock.")
+    (:meaning "Invariant gate on PolysiliconFeedstock ensuring only QA-passed lots enter downstream production."))
+
+  (class :himawari-solar-manufacturing/IngotWaferBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:himawari-solar-manufacturing/DomainGovernedArtifact])
+    (:primary-key :himawari-solar-manufacturing/entityId)
+    (:required [:himawari-solar-manufacturing/entityId :himawari-solar-manufacturing/ingotCount :himawari-solar-manufacturing/waferCount :himawari-solar-manufacturing/waferDiameterMm :himawari-solar-manufacturing/stateMachinePhase :himawari-solar-manufacturing/productionDate])
+    (:invariant "A CellProcessRun's stateMachinePhase may only advance monotonically through defined phases; no phase may be revisited once left.")
+    (:meaning "State machine phase lock on CellProcessRun preventing concurrent phase transitions."))
+
+  (class :himawari-solar-manufacturing/CellProcessRun
+    (:extends [:kotoba/Resource])
+    (:implements [:himawari-solar-manufacturing/DomainGovernedArtifact])
+    (:primary-key :himawari-solar-manufacturing/entityId)
+    (:required [:himawari-solar-manufacturing/entityId :himawari-solar-manufacturing/waferBatchId :himawari-solar-manufacturing/cellCount :himawari-solar-manufacturing/conversionEfficiency :himawari-solar-manufacturing/stateMachinePhase :himawari-solar-manufacturing/completedAt])
+    (:invariant "A ModuleAssemblyBatch must have flashTestPassed equal to true before any PanelLoadSchedule may reference it as loadedBatch.")
+    (:meaning "Invariant gate on ModuleAssemblyBatch ensuring flash/EL test completion before loading."))
+
+  (class :himawari-solar-manufacturing/ModuleAssemblyBatch
+    (:extends [:kotoba/Resource])
+    (:implements [:himawari-solar-manufacturing/DomainGovernedArtifact])
+    (:primary-key :himawari-solar-manufacturing/entityId)
+    (:required [:himawari-solar-manufacturing/entityId :himawari-solar-manufacturing/cellProcessRunId :himawari-solar-manufacturing/moduleCount :himawari-solar-manufacturing/stateMachinePhase :himawari-solar-manufacturing/assemblyDate :himawari-solar-manufacturing/flashTestPassed])
+    (:invariant "An OutboundLogisticsOrder with deliveryStatus of 'in-transit' or 'delivered' must not be re-dispatched or have its transportVehicleId reassi")
+    (:meaning "Invariant lock on OutboundLogisticsOrder preventing re-dispatch of active orders."))
+
+  (class :himawari-solar-manufacturing/PanelLoadSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:himawari-solar-manufacturing/DomainGovernedArtifact])
+    (:primary-key :himawari-solar-manufacturing/entityId)
+    (:required [:himawari-solar-manufacturing/entityId :himawari-solar-manufacturing/moduleBatchId :himawari-solar-manufacturing/scheduledDate :himawari-solar-manufacturing/loaderRobotId :himawari-solar-manufacturing/loadStatus :himawari-solar-manufacturing/panelCount])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A scheduled loading operation for finished PV modules onto transport vehicles via the sarutahiko loader robot."))
+
+  (class :himawari-solar-manufacturing/OutboundLogisticsOrder
+    (:extends [:kotoba/Resource])
+    (:implements [:himawari-solar-manufacturing/DomainGovernedArtifact])
+    (:primary-key :himawari-solar-manufacturing/entityId)
+    (:required [:himawari-solar-manufacturing/entityId :himawari-solar-manufacturing/loadScheduleId :himawari-solar-manufacturing/destinationSite :himawari-solar-manufacturing/transportVehicleId :himawari-solar-manufacturing/dispatchDate :himawari-solar-manufacturing/deliveryStatus])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "An outbound logistics order tracking the handoff of finished modules to kami-autodrive transport for delivery."))
+
+  (relation :himawari-solar-manufacturing/refinedFromFeedstock
+    (:from :himawari-solar-manufacturing/IngotWaferBatch)
+    (:to :himawari-solar-manufacturing/PolysiliconFeedstock)
+    (:foreign-key :himawari-solar-manufacturing/entityId))
+
+  (relation :himawari-solar-manufacturing/processesFromBatch
+    (:from :himawari-solar-manufacturing/CellProcessRun)
+    (:to :himawari-solar-manufacturing/IngotWaferBatch)
+    (:foreign-key :himawari-solar-manufacturing/entityId))
+
+  (relation :himawari-solar-manufacturing/assembledFromRun
+    (:from :himawari-solar-manufacturing/ModuleAssemblyBatch)
+    (:to :himawari-solar-manufacturing/CellProcessRun)
+    (:foreign-key :himawari-solar-manufacturing/entityId))
+
+  (relation :himawari-solar-manufacturing/loadedFromBatch
+    (:from :himawari-solar-manufacturing/PanelLoadSchedule)
+    (:to :himawari-solar-manufacturing/ModuleAssemblyBatch)
+    (:foreign-key :himawari-solar-manufacturing/entityId))
+
+  (relation :himawari-solar-manufacturing/dispatchedForLoad
+    (:from :himawari-solar-manufacturing/OutboundLogisticsOrder)
+    (:to :himawari-solar-manufacturing/PanelLoadSchedule)
+    (:foreign-key :himawari-solar-manufacturing/entityId))
+
+  (action :himawari-solar-manufacturing/approve-feedstock-qa
+    (:target :himawari-solar-manufacturing/PolysiliconFeedstock)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a polysilicon feedstock lot as QA-passed, enabling it to enter the ingot/wafer production pipeline."))
+
+  (action :himawari-solar-manufacturing/initiate-cell-process
+    (:target :himawari-solar-manufacturing/CellProcessRun)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new cell process run from a qualified ingot/wafer batch and advances the state machine to the first processing phase."))
+
+  (action :himawari-solar-manufacturing/complete-module-assembly
+    (:target :himawari-solar-manufacturing/ModuleAssemblyBatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a module assembly batch as fully assembled and triggers flash/EL testing."))
+
+  (action :himawari-solar-manufacturing/schedule-panel-load
+    (:target :himawari-solar-manufacturing/PanelLoadSchedule)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates a new panel load schedule for a flash-test-passed module assembly batch and assigns a sarutahiko loader robot."))
+
+  (action :himawari-solar-manufacturing/dispatch-logistics-order
+    (:target :himawari-solar-manufacturing/OutboundLogisticsOrder)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Dispatches an outbound logistics order by assigning a kami-autodrive transport vehicle and advancing delivery status to in-transit."))
+
+)
