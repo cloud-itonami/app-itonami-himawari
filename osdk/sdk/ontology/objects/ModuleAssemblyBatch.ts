@@ -18,31 +18,34 @@ import type {
 
 export namespace ModuleAssemblyBatch {
   export type PropertyKeys =
-    | 'assemblyDate'
+    | 'canonicalTargetId'
     | 'cellProcessRunId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
-    | 'flashTestPassed'
+    | 'flashTestPassRate'
     | 'governanceStatus'
     | 'moduleCount'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'startedAt'
     | 'stateMachinePhase'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly assemblyBatches: CellProcessRun.ObjectSet;
-    readonly loadedBatch: $SingleLinkAccessor<PanelLoadSchedule>;
+    readonly scheduledForLoads: PanelLoadSchedule.ObjectSet;
+    readonly sourceCellRun: $SingleLinkAccessor<CellProcessRun>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssemblyDate'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assemblyDate: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -76,9 +79,9 @@ export namespace ModuleAssemblyBatch {
     /**
      *   property status: active
      *
-     *   display name: 'FlashTestPassed'
+     *   display name: 'FlashTestPassRate'
      */
-    readonly flashTestPassed: $PropType['boolean'] | undefined;
+    readonly flashTestPassRate: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -91,6 +94,24 @@ export namespace ModuleAssemblyBatch {
      *   display name: 'ModuleCount'
      */
     readonly moduleCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface ModuleAssemblyBatch extends $ObjectTypeDefinition {
     strictProps: ModuleAssemblyBatch.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ModuleAssemblyBatch';
-    description: 'A batch of PV modules assembled from processed cells, tracked through the module assembly state machine.';
+    description: 'A batch of PV modules assembled from finished cells, tracked through the module assembly state machine.';
     displayName: 'Module Assembly Batch';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface ModuleAssemblyBatch extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      assemblyBatches: $ObjectMetadata.Link<CellProcessRun, true>;
-      loadedBatch: $ObjectMetadata.Link<PanelLoadSchedule, false>;
+      scheduledForLoads: $ObjectMetadata.Link<PanelLoadSchedule, true>;
+      sourceCellRun: $ObjectMetadata.Link<CellProcessRun, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +185,9 @@ export interface ModuleAssemblyBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssemblyDate'
+       *   display name: 'CanonicalTargetId'
        */
-      assemblyDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -200,9 +221,9 @@ export interface ModuleAssemblyBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'FlashTestPassed'
+       *   display name: 'FlashTestPassRate'
        */
-      flashTestPassed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      flashTestPassRate: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,6 +236,24 @@ export interface ModuleAssemblyBatch extends $ObjectTypeDefinition {
        *   display name: 'ModuleCount'
        */
       moduleCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

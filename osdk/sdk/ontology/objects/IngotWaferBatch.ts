@@ -18,25 +18,35 @@ import type {
 
 export namespace IngotWaferBatch {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'feedstockLotId'
     | 'governanceStatus'
     | 'ingotCount'
-    | 'productionDate'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'startedAt'
     | 'stateMachinePhase'
     | 'updatedAt'
     | 'validationDigest'
     | 'waferCount'
-    | 'waferDiameterMm';
+    | 'waferThicknessUm';
 
   export interface Links {
-    readonly refinedBatches: PolysiliconFeedstock.ObjectSet;
-    readonly sourceBatch: $SingleLinkAccessor<CellProcessRun>;
+    readonly sourceFeedstock: $SingleLinkAccessor<PolysiliconFeedstock>;
+    readonly yieldsCellRuns: CellProcessRun.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -64,6 +74,12 @@ export namespace IngotWaferBatch {
     /**
      *   property status: active
      *
+     *   display name: 'FeedstockLotId'
+     */
+    readonly feedstockLotId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -76,9 +92,21 @@ export namespace IngotWaferBatch {
     /**
      *   property status: active
      *
-     *   display name: 'ProductionDate'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly productionDate: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StartedAt'
+     */
+    readonly startedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -106,9 +134,9 @@ export namespace IngotWaferBatch {
     /**
      *   property status: active
      *
-     *   display name: 'WaferDiameterMm'
+     *   display name: 'WaferThicknessUm'
      */
-    readonly waferDiameterMm: $PropType['double'] | undefined;
+    readonly waferThicknessUm: $PropType['double'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +167,7 @@ export interface IngotWaferBatch extends $ObjectTypeDefinition {
     strictProps: IngotWaferBatch.StrictProps;
     requiredProps: 'entityId';
     apiName: 'IngotWaferBatch';
-    description: 'A batch of silicon ingots or wafers produced from refined polysilicon feedstock.';
+    description: 'A batch of silicon ingots pulled and sliced into wafers, tracked through the ingot-wafer cell state machine.';
     displayName: 'Ingot/Wafer Batch';
     icon: {
       type: 'blueprint';
@@ -148,19 +176,25 @@ export interface IngotWaferBatch extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      refinedBatches: $ObjectMetadata.Link<PolysiliconFeedstock, true>;
-      sourceBatch: $ObjectMetadata.Link<CellProcessRun, false>;
+      sourceFeedstock: $ObjectMetadata.Link<PolysiliconFeedstock, false>;
+      yieldsCellRuns: $ObjectMetadata.Link<CellProcessRun, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -188,6 +222,12 @@ export interface IngotWaferBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'FeedstockLotId'
+       */
+      feedstockLotId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -200,9 +240,21 @@ export interface IngotWaferBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ProductionDate'
+       *   display name: 'OntologyVerificationState'
        */
-      productionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StartedAt'
+       */
+      startedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,9 +282,9 @@ export interface IngotWaferBatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'WaferDiameterMm'
+       *   display name: 'WaferThicknessUm'
        */
-      waferDiameterMm: $PropertyDef<'double', 'nullable', 'single'>;
+      waferThicknessUm: $PropertyDef<'double', 'nullable', 'single'>;
     };
     rid: 'ri.IngotWaferBatch';
     status: 'ACTIVE';

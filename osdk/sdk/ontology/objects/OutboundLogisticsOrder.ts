@@ -17,24 +17,40 @@ import type {
 
 export namespace OutboundLogisticsOrder {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'carrierCode'
     | 'createdAt'
-    | 'deliveryStatus'
     | 'destinationSite'
-    | 'dispatchDate'
+    | 'dispatchedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'loadScheduleId'
-    | 'transportVehicleId'
+    | 'moduleCount'
+    | 'ontologyVerificationState'
+    | 'panelLoadScheduleId'
+    | 'repositoryAnchorId'
+    | 'stateMachinePhase'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly logisticsOrders: PanelLoadSchedule.ObjectSet;
+    readonly sourceLoadSchedule: $SingleLinkAccessor<PanelLoadSchedule>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CarrierCode'
+     */
+    readonly carrierCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,21 +60,15 @@ export namespace OutboundLogisticsOrder {
     /**
      *   property status: active
      *
-     *   display name: 'DeliveryStatus'
-     */
-    readonly deliveryStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'DestinationSite'
      */
     readonly destinationSite: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DispatchDate'
+     *   display name: 'DispatchedAt'
      */
-    readonly dispatchDate: $PropType['timestamp'] | undefined;
+    readonly dispatchedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -86,15 +96,33 @@ export namespace OutboundLogisticsOrder {
     /**
      *   property status: active
      *
-     *   display name: 'LoadScheduleId'
+     *   display name: 'ModuleCount'
      */
-    readonly loadScheduleId: $PropType['string'] | undefined;
+    readonly moduleCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TransportVehicleId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly transportVehicleId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'PanelLoadScheduleId'
+     */
+    readonly panelLoadScheduleId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StateMachinePhase'
+     */
+    readonly stateMachinePhase: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +165,7 @@ export interface OutboundLogisticsOrder extends $ObjectTypeDefinition {
     strictProps: OutboundLogisticsOrder.StrictProps;
     requiredProps: 'entityId';
     apiName: 'OutboundLogisticsOrder';
-    description: 'An outbound logistics order tracking the handoff of finished modules to kami-autodrive transport for delivery.';
+    description: 'An outbound logistics order for shipping finished PV modules to the installation site (hikari actor).';
     displayName: 'Outbound Logistics Order';
     icon: {
       type: 'blueprint';
@@ -146,18 +174,30 @@ export interface OutboundLogisticsOrder extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      logisticsOrders: $ObjectMetadata.Link<PanelLoadSchedule, true>;
+      sourceLoadSchedule: $ObjectMetadata.Link<PanelLoadSchedule, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CarrierCode'
+       */
+      carrierCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,21 +207,15 @@ export interface OutboundLogisticsOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DeliveryStatus'
-       */
-      deliveryStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'DestinationSite'
        */
       destinationSite: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DispatchDate'
+       *   display name: 'DispatchedAt'
        */
-      dispatchDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      dispatchedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,15 +243,33 @@ export interface OutboundLogisticsOrder extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LoadScheduleId'
+       *   display name: 'ModuleCount'
        */
-      loadScheduleId: $PropertyDef<'string', 'nullable', 'single'>;
+      moduleCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TransportVehicleId'
+       *   display name: 'OntologyVerificationState'
        */
-      transportVehicleId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'PanelLoadScheduleId'
+       */
+      panelLoadScheduleId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StateMachinePhase'
+       */
+      stateMachinePhase: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

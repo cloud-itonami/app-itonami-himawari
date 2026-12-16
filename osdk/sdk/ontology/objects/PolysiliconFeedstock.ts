@@ -2,6 +2,8 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { IngotWaferBatch } from './IngotWaferBatch.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +19,35 @@ import type {
 
 export namespace PolysiliconFeedstock {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'grade'
-    | 'massKg'
-    | 'procurementDate'
+    | 'ontologyVerificationState'
+    | 'purityGrade'
     | 'qaStatus'
-    | 'refined'
+    | 'quantityKg'
+    | 'receivedAt'
+    | 'repositoryAnchorId'
+    | 'supplierCode'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceFeedstock: $SingleLinkAccessor<IngotWaferBatch>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly consumedByBatches: IngotWaferBatch.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,21 +81,15 @@ export namespace PolysiliconFeedstock {
     /**
      *   property status: active
      *
-     *   display name: 'Grade'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly grade: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MassKg'
+     *   display name: 'PurityGrade'
      */
-    readonly massKg: $PropType['double'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ProcurementDate'
-     */
-    readonly procurementDate: $PropType['timestamp'] | undefined;
+    readonly purityGrade: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +99,27 @@ export namespace PolysiliconFeedstock {
     /**
      *   property status: active
      *
-     *   display name: 'Refined'
+     *   display name: 'QuantityKg'
      */
-    readonly refined: $PropType['boolean'] | undefined;
+    readonly quantityKg: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ReceivedAt'
+     */
+    readonly receivedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SupplierCode'
+     */
+    readonly supplierCode: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,7 +162,7 @@ export interface PolysiliconFeedstock extends $ObjectTypeDefinition {
     strictProps: PolysiliconFeedstock.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PolysiliconFeedstock';
-    description: 'A lot of polysilicon feedstock received through supply procurement, tracked through QA and refinement stages.';
+    description: 'A lot of solar-grade polysilicon feedstock received from procurement, tracked through QA validation and consumption.';
     displayName: 'Polysilicon Feedstock Lot';
     icon: {
       type: 'blueprint';
@@ -146,18 +171,26 @@ export interface PolysiliconFeedstock extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceFeedstock: $ObjectMetadata.Link<IngotWaferBatch, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      consumedByBatches: $ObjectMetadata.Link<IngotWaferBatch, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,21 +224,15 @@ export interface PolysiliconFeedstock extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Grade'
+       *   display name: 'OntologyVerificationState'
        */
-      grade: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MassKg'
+       *   display name: 'PurityGrade'
        */
-      massKg: $PropertyDef<'double', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ProcurementDate'
-       */
-      procurementDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      purityGrade: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +242,27 @@ export interface PolysiliconFeedstock extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'Refined'
+       *   display name: 'QuantityKg'
        */
-      refined: $PropertyDef<'boolean', 'nullable', 'single'>;
+      quantityKg: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ReceivedAt'
+       */
+      receivedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SupplierCode'
+       */
+      supplierCode: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -18,25 +18,40 @@ import type {
 
 export namespace PanelLoadSchedule {
   export type PropertyKeys =
+    | 'canonicalTargetId'
+    | 'completedAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'loaderRobotId'
-    | 'loadStatus'
-    | 'moduleBatchId'
-    | 'panelCount'
-    | 'scheduledDate'
+    | 'moduleAssemblyBatchId'
+    | 'ontologyVerificationState'
+    | 'palletCount'
+    | 'repositoryAnchorId'
+    | 'roboticsSlot'
+    | 'scheduledLoadAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly dispatchedLoad: $SingleLinkAccessor<OutboundLogisticsOrder>;
-    readonly loadSchedules: ModuleAssemblyBatch.ObjectSet;
+    readonly dispatchedViaOrders: OutboundLogisticsOrder.ObjectSet;
+    readonly sourceAssemblyBatch: $SingleLinkAccessor<ModuleAssemblyBatch>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompletedAt'
+     */
+    readonly completedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -70,33 +85,39 @@ export namespace PanelLoadSchedule {
     /**
      *   property status: active
      *
-     *   display name: 'LoaderRobotId'
+     *   display name: 'ModuleAssemblyBatchId'
      */
-    readonly loaderRobotId: $PropType['string'] | undefined;
+    readonly moduleAssemblyBatchId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LoadStatus'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly loadStatus: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModuleBatchId'
+     *   display name: 'PalletCount'
      */
-    readonly moduleBatchId: $PropType['string'] | undefined;
+    readonly palletCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PanelCount'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly panelCount: $PropType['integer'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ScheduledDate'
+     *   display name: 'RoboticsSlot'
      */
-    readonly scheduledDate: $PropType['timestamp'] | undefined;
+    readonly roboticsSlot: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ScheduledLoadAt'
+     */
+    readonly scheduledLoadAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface PanelLoadSchedule extends $ObjectTypeDefinition {
     strictProps: PanelLoadSchedule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'PanelLoadSchedule';
-    description: 'A scheduled loading operation for finished PV modules onto transport vehicles via the sarutahiko loader robot.';
+    description: 'A scheduled loading operation for finished PV modules onto transport pallets or containers.';
     displayName: 'Panel Load Schedule';
     icon: {
       type: 'blueprint';
@@ -148,19 +169,31 @@ export interface PanelLoadSchedule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      dispatchedLoad: $ObjectMetadata.Link<OutboundLogisticsOrder, false>;
-      loadSchedules: $ObjectMetadata.Link<ModuleAssemblyBatch, true>;
+      dispatchedViaOrders: $ObjectMetadata.Link<OutboundLogisticsOrder, true>;
+      sourceAssemblyBatch: $ObjectMetadata.Link<ModuleAssemblyBatch, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompletedAt'
+       */
+      completedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,33 +227,39 @@ export interface PanelLoadSchedule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LoaderRobotId'
+       *   display name: 'ModuleAssemblyBatchId'
        */
-      loaderRobotId: $PropertyDef<'string', 'nullable', 'single'>;
+      moduleAssemblyBatchId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LoadStatus'
+       *   display name: 'OntologyVerificationState'
        */
-      loadStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModuleBatchId'
+       *   display name: 'PalletCount'
        */
-      moduleBatchId: $PropertyDef<'string', 'nullable', 'single'>;
+      palletCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PanelCount'
+       *   display name: 'RepositoryAnchorId'
        */
-      panelCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ScheduledDate'
+       *   display name: 'RoboticsSlot'
        */
-      scheduledDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      roboticsSlot: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ScheduledLoadAt'
+       */
+      scheduledLoadAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
