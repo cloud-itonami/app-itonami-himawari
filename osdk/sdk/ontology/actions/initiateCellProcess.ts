@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace initiateCellProcess {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     cellCount: {
       displayName: 'CellCount';
       multiplicity: false;
@@ -59,6 +65,24 @@ export namespace initiateCellProcess {
       nullable: false;
       type: 'string';
     };
+    ingotWaferBatchId: {
+      displayName: 'IngotWaferBatchId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     stateMachinePhase: {
       displayName: 'StateMachinePhase';
       multiplicity: false;
@@ -77,18 +101,14 @@ export namespace initiateCellProcess {
       nullable: false;
       type: 'string';
     };
-    waferBatchId: {
-      displayName: 'WaferBatchId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
   };
 
   /**
-   * Creates a new cell process run from a qualified ingot/wafer batch and advances the state machine to the first processing phase.
+   * Create and start a new cell process run from an approved IngotWaferBatch, entering the cell process state machine.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly cellCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly completedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
@@ -105,19 +125,23 @@ export namespace initiateCellProcess {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
+    readonly ingotWaferBatchId: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly stateMachinePhase?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly waferBatchId: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Creates a new cell process run from a qualified ingot/wafer batch and advances the state machine to the first processing phase.
+     * Create and start a new cell process run from an approved IngotWaferBatch, entering the cell process state machine.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: initiateCellProcess.Params,
@@ -132,12 +156,13 @@ export namespace initiateCellProcess {
 }
 
 /**
- * Creates a new cell process run from a qualified ingot/wafer batch and advances the state machine to the first processing phase.
+ * Create and start a new cell process run from an approved IngotWaferBatch, entering the cell process state machine.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"integer">} cellCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [completedAt]
  * @param {ActionParam.PrimitiveType<"double">} conversionEfficiency
@@ -146,15 +171,17 @@ export namespace initiateCellProcess {
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
+ * @param {ActionParam.PrimitiveType<"string">} ingotWaferBatchId
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} [stateMachinePhase]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"string">} waferBatchId
  */
 export interface initiateCellProcess extends ActionDefinition<initiateCellProcess.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'initiateCellProcess';
-    description: 'Creates a new cell process run from a qualified ingot/wafer batch and advances the state machine to the first processing phase.';
+    description: 'Create and start a new cell process run from an approved IngotWaferBatch, entering the cell process state machine.';
     displayName: 'Initiate Cell Process';
     modifiedEntities: {
       CellProcessRun: {

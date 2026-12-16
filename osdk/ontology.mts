@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-himawari under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,21 +128,24 @@ export const objPolysiliconFeedstock = defineObject({
   apiName: "PolysiliconFeedstock",
   displayName: "Polysilicon Feedstock Lot",
   pluralDisplayName: "Polysilicon Feedstock Lots",
-  description: "A lot of polysilicon feedstock received through supply procurement, tracked through QA and refinement stages.",
+  description: "A lot of solar-grade polysilicon feedstock received from procurement, tracked through QA validation and consumption.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    grade: str(),
-    massKg: dbl(),
+    supplierCode: str(),
+    purityGrade: str(),
+    quantityKg: dbl(),
     qaStatus: str(),
-    procurementDate: ts(),
-    refined: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    receivedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -108,21 +155,25 @@ export const objIngotWaferBatch = defineObject({
   apiName: "IngotWaferBatch",
   displayName: "Ingot/Wafer Batch",
   pluralDisplayName: "Ingot/Wafer Batchs",
-  description: "A batch of silicon ingots or wafers produced from refined polysilicon feedstock.",
+  description: "A batch of silicon ingots pulled and sliced into wafers, tracked through the ingot-wafer cell state machine.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
+    feedstockLotId: str(),
     ingotCount: int(),
     waferCount: int(),
-    waferDiameterMm: dbl(),
+    waferThicknessUm: dbl(),
     stateMachinePhase: str(),
-    productionDate: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    startedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -132,21 +183,24 @@ export const objCellProcessRun = defineObject({
   apiName: "CellProcessRun",
   displayName: "Cell Process Run",
   pluralDisplayName: "Cell Process Runs",
-  description: "A single run of the cell process state machine that converts wafers into finished solar cells.",
+  description: "A single run of the cell process state machine converting wafers into finished solar cells.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    waferBatchId: str(),
+    ingotWaferBatchId: str(),
     cellCount: int(),
     conversionEfficiency: dbl(),
     stateMachinePhase: str(),
     completedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -156,7 +210,7 @@ export const objModuleAssemblyBatch = defineObject({
   apiName: "ModuleAssemblyBatch",
   displayName: "Module Assembly Batch",
   pluralDisplayName: "Module Assembly Batchs",
-  description: "A batch of PV modules assembled from processed cells, tracked through the module assembly state machine.",
+  description: "A batch of PV modules assembled from finished cells, tracked through the module assembly state machine.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -164,13 +218,16 @@ export const objModuleAssemblyBatch = defineObject({
     entityId: str(),
     cellProcessRunId: str(),
     moduleCount: int(),
+    flashTestPassRate: dbl(),
     stateMachinePhase: str(),
-    assemblyDate: ts(),
-    flashTestPassed: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    startedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -180,21 +237,24 @@ export const objPanelLoadSchedule = defineObject({
   apiName: "PanelLoadSchedule",
   displayName: "Panel Load Schedule",
   pluralDisplayName: "Panel Load Schedules",
-  description: "A scheduled loading operation for finished PV modules onto transport vehicles via the sarutahiko loader robot.",
+  description: "A scheduled loading operation for finished PV modules onto transport pallets or containers.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    moduleBatchId: str(),
-    scheduledDate: ts(),
-    loaderRobotId: str(),
-    loadStatus: str(),
-    panelCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    moduleAssemblyBatchId: str(),
+    palletCount: int(),
+    scheduledLoadAt: ts(),
+    roboticsSlot: str(),
+    completedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -204,39 +264,43 @@ export const objOutboundLogisticsOrder = defineObject({
   apiName: "OutboundLogisticsOrder",
   displayName: "Outbound Logistics Order",
   pluralDisplayName: "Outbound Logistics Orders",
-  description: "An outbound logistics order tracking the handoff of finished modules to kami-autodrive transport for delivery.",
+  description: "An outbound logistics order for shipping finished PV modules to the installation site (hikari actor).",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    loadScheduleId: str(),
+    panelLoadScheduleId: str(),
     destinationSite: str(),
-    transportVehicleId: str(),
-    dispatchDate: ts(),
-    deliveryStatus: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    carrierCode: str(),
+    moduleCount: int(),
+    stateMachinePhase: str(),
+    dispatchedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkRefinedFromFeedstock = defineLink({
-  apiName: "refinedFromFeedstock",
+export const linkFeedstockConsumedByBatch = defineLink({
+  apiName: "feedstockConsumedByBatch",
   one: {
-    object: objIngotWaferBatch,
+    object: objPolysiliconFeedstock,
     metadata: {
-      apiName: "refinedBatches",
-      displayName: "refinedBatches",
-      pluralDisplayName: "refinedBatches",
+      apiName: "consumedByBatches",
+      displayName: "consumedByBatches",
+      pluralDisplayName: "consumedByBatches",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objPolysiliconFeedstock,
+    object: objIngotWaferBatch,
     metadata: {
       apiName: "sourceFeedstock",
       displayName: "sourceFeedstock",
@@ -247,19 +311,19 @@ export const linkRefinedFromFeedstock = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkProcessesFromBatch = defineLink({
-  apiName: "processesFromBatch",
+export const linkBatchYieldsCellRun = defineLink({
+  apiName: "batchYieldsCellRun",
   one: {
-    object: objCellProcessRun,
+    object: objIngotWaferBatch,
     metadata: {
-      apiName: "processRuns",
-      displayName: "processRuns",
-      pluralDisplayName: "processRuns",
+      apiName: "yieldsCellRuns",
+      displayName: "yieldsCellRuns",
+      pluralDisplayName: "yieldsCellRuns",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objIngotWaferBatch,
+    object: objCellProcessRun,
     metadata: {
       apiName: "sourceBatch",
       displayName: "sourceBatch",
@@ -270,86 +334,132 @@ export const linkProcessesFromBatch = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkAssembledFromRun = defineLink({
-  apiName: "assembledFromRun",
+export const linkCellRunAssembledIntoBatch = defineLink({
+  apiName: "cellRunAssembledIntoBatch",
   one: {
-    object: objModuleAssemblyBatch,
-    metadata: {
-      apiName: "assemblyBatches",
-      displayName: "assemblyBatches",
-      pluralDisplayName: "assemblyBatches",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
     object: objCellProcessRun,
     metadata: {
-      apiName: "sourceRun",
-      displayName: "sourceRun",
-      pluralDisplayName: "sourceRun",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkLoadedFromBatch = defineLink({
-  apiName: "loadedFromBatch",
-  one: {
-    object: objPanelLoadSchedule,
-    metadata: {
-      apiName: "loadSchedules",
-      displayName: "loadSchedules",
-      pluralDisplayName: "loadSchedules",
+      apiName: "assembledIntoBatches",
+      displayName: "assembledIntoBatches",
+      pluralDisplayName: "assembledIntoBatches",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objModuleAssemblyBatch,
     metadata: {
-      apiName: "loadedBatch",
-      displayName: "loadedBatch",
-      pluralDisplayName: "loadedBatch",
+      apiName: "sourceCellRun",
+      displayName: "sourceCellRun",
+      pluralDisplayName: "sourceCellRun",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkDispatchedForLoad = defineLink({
-  apiName: "dispatchedForLoad",
+export const linkAssemblyBatchScheduledForLoad = defineLink({
+  apiName: "assemblyBatchScheduledForLoad",
   one: {
-    object: objOutboundLogisticsOrder,
+    object: objModuleAssemblyBatch,
     metadata: {
-      apiName: "logisticsOrders",
-      displayName: "logisticsOrders",
-      pluralDisplayName: "logisticsOrders",
+      apiName: "scheduledForLoads",
+      displayName: "scheduledForLoads",
+      pluralDisplayName: "scheduledForLoads",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objPanelLoadSchedule,
     metadata: {
-      apiName: "dispatchedLoad",
-      displayName: "dispatchedLoad",
-      pluralDisplayName: "dispatchedLoad",
+      apiName: "sourceAssemblyBatch",
+      displayName: "sourceAssemblyBatch",
+      pluralDisplayName: "sourceAssemblyBatch",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
+});
+
+export const linkLoadScheduleDispatchedViaOrder = defineLink({
+  apiName: "loadScheduleDispatchedViaOrder",
+  one: {
+    object: objPanelLoadSchedule,
+    metadata: {
+      apiName: "dispatchedViaOrders",
+      displayName: "dispatchedViaOrders",
+      pluralDisplayName: "dispatchedViaOrders",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objOutboundLogisticsOrder,
+    metadata: {
+      apiName: "sourceLoadSchedule",
+      displayName: "sourceLoadSchedule",
+      pluralDisplayName: "sourceLoadSchedule",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "himawariSolarPvManufacturingToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "himawariSolarPvManufacturingGovernedRecords",
+      displayName: "himawariSolarPvManufacturingGovernedRecords",
+      pluralDisplayName: "himawariSolarPvManufacturingGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPolysiliconFeedstock,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "himawariSolarPvManufacturingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "himawariSolarPvManufacturingDomainItems",
+      displayName: "himawariSolarPvManufacturingDomainItems",
+      pluralDisplayName: "himawariSolarPvManufacturingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objPolysiliconFeedstock,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionApproveFeedstockQa = defineCreateObjectAction({
   objectType: objPolysiliconFeedstock,
   apiName: "approve-feedstock-qa",
   displayName: "Approve Feedstock QA",
-  description: "Marks a polysilicon feedstock lot as QA-passed, enabling it to enter the ingot/wafer production pipeline.",
+  description: "Approve a polysilicon feedstock lot after QA validation, transitioning qaStatus to APPROVED and binding the validation digest.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    grade: reqStr(),
-    massKg: reqDbl(),
-    qaStatus: reqStr(),
+    supplierCode: reqStr(),
+    purityGrade: reqStr(),
+    quantityKg: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -362,11 +472,11 @@ export const actionInitiateCellProcess = defineCreateObjectAction({
   objectType: objCellProcessRun,
   apiName: "initiate-cell-process",
   displayName: "Initiate Cell Process",
-  description: "Creates a new cell process run from a qualified ingot/wafer batch and advances the state machine to the first processing phase.",
+  description: "Create and start a new cell process run from an approved IngotWaferBatch, entering the cell process state machine.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    waferBatchId: reqStr(),
+    ingotWaferBatchId: reqStr(),
     cellCount: reqInt(),
     conversionEfficiency: reqDbl(),
     egressPermitted: reqBool(),
@@ -381,13 +491,13 @@ export const actionCompleteModuleAssembly = defineCreateObjectAction({
   objectType: objModuleAssemblyBatch,
   apiName: "complete-module-assembly",
   displayName: "Complete Module Assembly",
-  description: "Marks a module assembly batch as fully assembled and triggers flash/EL testing.",
+  description: "Mark a module assembly batch as complete after flash/EL testing, recording the pass rate and transitioning the state machine.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     cellProcessRunId: reqStr(),
     moduleCount: reqInt(),
-    stateMachinePhase: reqStr(),
+    flashTestPassRate: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -400,13 +510,13 @@ export const actionSchedulePanelLoad = defineCreateObjectAction({
   objectType: objPanelLoadSchedule,
   apiName: "schedule-panel-load",
   displayName: "Schedule Panel Load",
-  description: "Creates a new panel load schedule for a flash-test-passed module assembly batch and assigns a sarutahiko loader robot.",
+  description: "Create a panel load schedule for a completed module assembly batch, assigning a robotics slot and scheduled load time.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    moduleBatchId: reqStr(),
-    scheduledDate: reqTs(),
-    loaderRobotId: reqStr(),
+    moduleAssemblyBatchId: reqStr(),
+    palletCount: reqInt(),
+    scheduledLoadAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -419,13 +529,13 @@ export const actionDispatchLogisticsOrder = defineCreateObjectAction({
   objectType: objOutboundLogisticsOrder,
   apiName: "dispatch-logistics-order",
   displayName: "Dispatch Logistics Order",
-  description: "Dispatches an outbound logistics order by assigning a kami-autodrive transport vehicle and advancing delivery status to in-transit.",
+  description: "Dispatch an outbound logistics order for a loaded panel schedule, assigning a carrier and recording the dispatch timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    loadScheduleId: reqStr(),
+    panelLoadScheduleId: reqStr(),
     destinationSite: reqStr(),
-    transportVehicleId: reqStr(),
+    carrierCode: reqStr(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

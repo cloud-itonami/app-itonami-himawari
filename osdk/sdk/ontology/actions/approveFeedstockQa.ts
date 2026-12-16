@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace approveFeedstockQa {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,35 +47,47 @@ export namespace approveFeedstockQa {
       nullable: false;
       type: 'string';
     };
-    grade: {
-      displayName: 'Grade';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    purityGrade: {
+      displayName: 'PurityGrade';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    massKg: {
-      displayName: 'MassKg';
-      multiplicity: false;
-      nullable: false;
-      type: 'double';
-    };
-    procurementDate: {
-      displayName: 'ProcurementDate';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
     };
     qaStatus: {
       displayName: 'QaStatus';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    refined: {
-      displayName: 'Refined';
+    quantityKg: {
+      displayName: 'QuantityKg';
+      multiplicity: false;
+      nullable: false;
+      type: 'double';
+    };
+    receivedAt: {
+      displayName: 'ReceivedAt';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    supplierCode: {
+      displayName: 'SupplierCode';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,9 +104,11 @@ export namespace approveFeedstockQa {
   };
 
   /**
-   * Marks a polysilicon feedstock lot as QA-passed, enabling it to enter the ingot/wafer production pipeline.
+   * Approve a polysilicon feedstock lot after QA validation, transitioning qaStatus to APPROVED and binding the validation digest.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -99,15 +119,19 @@ export namespace approveFeedstockQa {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly grade: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly massKg: ActionParam.PrimitiveType<'double'>;
+    readonly purityGrade: ActionParam.PrimitiveType<'string'>;
 
-    readonly procurementDate?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly qaStatus?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly qaStatus: ActionParam.PrimitiveType<'string'>;
+    readonly quantityKg: ActionParam.PrimitiveType<'double'>;
 
-    readonly refined?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly receivedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly supplierCode: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace approveFeedstockQa {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a polysilicon feedstock lot as QA-passed, enabling it to enter the ingot/wafer production pipeline.
+     * Approve a polysilicon feedstock lot after QA validation, transitioning qaStatus to APPROVED and binding the validation digest.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: approveFeedstockQa.Params,
@@ -132,29 +156,32 @@ export namespace approveFeedstockQa {
 }
 
 /**
- * Marks a polysilicon feedstock lot as QA-passed, enabling it to enter the ingot/wafer production pipeline.
+ * Approve a polysilicon feedstock lot after QA validation, transitioning qaStatus to APPROVED and binding the validation digest.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"string">} grade
- * @param {ActionParam.PrimitiveType<"double">} massKg
- * @param {ActionParam.PrimitiveType<"timestamp">} [procurementDate]
- * @param {ActionParam.PrimitiveType<"string">} qaStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [refined]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} purityGrade
+ * @param {ActionParam.PrimitiveType<"string">} [qaStatus]
+ * @param {ActionParam.PrimitiveType<"double">} quantityKg
+ * @param {ActionParam.PrimitiveType<"timestamp">} [receivedAt]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} supplierCode
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface approveFeedstockQa extends ActionDefinition<approveFeedstockQa.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'approveFeedstockQa';
-    description: 'Marks a polysilicon feedstock lot as QA-passed, enabling it to enter the ingot/wafer production pipeline.';
+    description: 'Approve a polysilicon feedstock lot after QA validation, transitioning qaStatus to APPROVED and binding the validation digest.';
     displayName: 'Approve Feedstock QA';
     modifiedEntities: {
       PolysiliconFeedstock: {
